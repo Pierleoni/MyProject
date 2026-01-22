@@ -1,56 +1,36 @@
-import React,{useState} from "react";
-import { StyleSheet, TextInput, View, Button, Modal } from "react-native";
+import React from "react";
+import { Text, View ,StyleSheet, Pressable} from "react-native";
 
-const TaskInput = (props) => {
-  const [task, setTask] = useState("");
- 
-   function taskInputHandler(enteredTask) {
-     console.log(enteredTask);
-     setTask(enteredTask);
-   }
- function addTask() {
-    props.onAddTask(task);
-    setTask("");
- }
+const TaskItem = ({taskItem,onDelete}) => {
   return (
-    <Modal visible={props.visible}>
-    <View style={styles.inputContainer}>
-      <TextInput
-        style={styles.textInput}
-        placeholder="Inserisci task"
-        onChangeText={taskInputHandler}
-        value={task}
-      />
-      <Button
-        title="Aggiungi"
-        onPress={addTask}
-        disabled={task === ""}
-      ></Button>
-      <Button
-        title="Annulla"
-        onPress={props.onCancel}
-        
-      ></Button>
+    <View style={styles.taskItem}>
+    <Pressable 
+    android_ripple={{ color: '#210644' }} 
+    onPress={()=>onDelete(taskItem)}
+    style={({ pressed }) => pressed && styles.pressedItem}
+
+    >
+   
+      <Text style={styles.taskText}>{taskItem.text}</Text>
+
+    </Pressable>
     </View>
-    </Modal>
   );
 };
 
+export default TaskItem;
+
 const styles = StyleSheet.create({
-  textInput: {
-    borderWidth: 1,
-    borderColor: "#cccccc",
-    width: "70%",
+  taskItem: {
+    margin: 8,
+    borderRadius: 6,
+    backgroundColor: "#5e0acc",
+  },
+  pressedItem:{
+    opacity:0.5
+  },
+  taskText: {
+    color: "#fff", 
     padding: 8,
   },
-  inputContainer: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-    borderBottomWidth: 1,
-    borderColor: "#cccccc",
-  },
 });
-export default TaskInput;

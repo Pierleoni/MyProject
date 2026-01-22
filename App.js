@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import TaskItem from "./components/TaskItem";
 import TaskInput from "./components/TaskInput";
+import { addTask, doneTask, fetchTasks } from "./services/tasksService";
 
 export default function App() {
   // const [task, setTask] = useState("");
@@ -28,19 +29,31 @@ export default function App() {
   //   console.log(enteredTask);
   //   setTask(enteredTask);
   // }
-  function deleteTask(id) {
-    setTasks((current) => {
-      return current.filter((t) => t.id !== id);
-    });
+  function deleteTask(task) {
+    // setTasks((current) => {
+    //   return current.filter((t) => t.id !== id);
+    // });
+    doneTask(task)
+    loaaTasks()
   }
   function addTaskHandler(task) {
-    setTasks((current) => [...current, { task, id: new Date() }]);
+   // setTasks((current) => [...current, { task, id: new Date() }]);
+   addTask(task)
+    loaaTasks()
   }
   // function addTaskHandler() {
   //   setTasks((current) => [...current, { task,id:new Date()}]);
   //   setTask("");
   // }
-
+  async function loaaTasks(){
+    const tasks=await fetchTasks();
+    console.log(tasks)
+    setTasks(tasks)
+  }
+  useEffect(()=>{
+    loaaTasks()
+  },[])
+ const visibleTask=tasks.filter(t=>!t.done)
   return (
     <View style={styles.appContainer}>
       <Button title="Add New Task" color="#5e0acc" onPress={startAddTask} />
@@ -62,7 +75,7 @@ export default function App() {
       <View style={styles.goalsContainer}>
         <FlatList
           alwaysBounceVertical={true}
-          data={tasks}
+          data={visibleTask}
           renderItem={(itemData) => {
             return (
               <TaskItem
